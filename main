@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>シーンチェンジ APNGメーカー</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@300;400;700&family=Share+Tech+Mono&display=swap');
+
+  :root {
+    --bg: #0e0e12;
+    --surface: #16161c;
+    --surface2: #1e1e28;
+    --border: #2e2e3e;
+    --accent: #7b68ee;
+    --accent2: #48d1cc;
+    --text: #e0e0f0;
+    --text-muted: #7070a0;
+    --danger: #ff6b6b;
+    --success: #50fa7b;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-weight: 300;
+    min-height: 100vh;
+    padding: 24px 16px;
+  }
+
+  h1 {
+    text-align: center;
+    font-size: 1.2rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    color: var(--accent2);
+    margin-bottom: 6px;
+  }
+  .subtitle {
+    text-align: center;
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    letter-spacing: 0.1em;
+    margin-bottom: 28px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px;
+    margin-bottom: 14px;
+  }
+  .card-title {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+
+  /* Color section */
+  .color-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  .color-block label {
+    display: block;
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+    letter-spacing: 0.08em;
+  }
+  .color-preview-box {
+    width: 100%;
+    height: 44px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    margin-bottom: 8px;
+    background: repeating-conic-gradient(#555 0% 25%, #333 0% 50%) 0 0 / 12px 12px;
+    position: relative;
+    overflow: hidden;
+  }
+  .color-preview-box .color-fill {
+    position: absolute; inset: 0;
+  }
+  .color-input-row {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .color-input-row input[type="color"] {
+    width: 32px; height: 32px;
+    border: none; background: none; cursor: pointer;
+    padding: 0; border-radius: 4px; flex-shrink: 0;
+  }
+  .hex-input {
+    flex: 1;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.8rem;
+    padding: 6px 8px;
+    border-radius: 5px;
+    letter-spacing: 0.05em;
+  }
+  .hex-input:focus { outline: 1px solid var(--accent); }
+  .transparent-toggle {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 7px;
+    cursor: pointer;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    user-select: none;
+  }
+  .transparent-toggle input { cursor: pointer; accent-color: var(--accent); }
+
+  /* Timing section */
+  .timing-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  .timing-block label {
+    display: block;
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+    letter-spacing: 0.08em;
+  }
+  .timing-block .num-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .num-btn {
+    width: 30px; height: 30px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-size: 1rem;
+    border-radius: 5px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    transition: background 0.15s;
+  }
+  .num-btn:hover { background: var(--border); }
+  .num-display {
+    flex: 1;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.9rem;
+    text-align: center;
+    padding: 5px 8px;
+    border-radius: 5px;
+  }
+
+  /* Size section */
+  .size-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .size-input-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .size-input-group label {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+  }
+  .size-input {
+    width: 72px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.85rem;
+    text-align: center;
+    padding: 6px 8px;
+    border-radius: 5px;
+  }
+  .size-input:focus { outline: 1px solid var(--accent); }
+  .size-sep { color: var(--text-muted); font-size: 1rem; }
+  .reset-size-btn {
+    font-size: 0.7rem;
+    color: var(--accent);
+    background: none;
+    border: 1px solid var(--accent);
+    border-radius: 4px;
+    padding: 4px 10px;
+    cursor: pointer;
+    margin-left: auto;
+    transition: background 0.15s;
+  }
+  .reset-size-btn:hover { background: rgba(123,104,238,0.15); }
+
+  /* Action buttons */
+  .btn-row {
+    display: flex;
+    gap: 10px;
+  }
+  .btn {
+    flex: 1;
+    padding: 12px;
+    border: none;
+    border-radius: 7px;
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+    transition: opacity 0.15s, transform 0.1s;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn:disabled { opacity: 0.4; cursor: default; }
+  .btn-create {
+    background: var(--accent);
+    color: #fff;
+  }
+  .btn-create:hover:not(:disabled) { opacity: 0.85; }
+  .btn-download {
+    background: var(--accent2);
+    color: #0e0e12;
+  }
+  .btn-download:hover:not(:disabled) { opacity: 0.85; }
+
+  /* Preview */
+  .preview-area {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+  #previewCanvas {
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    max-width: 100%;
+    background: repeating-conic-gradient(#555 0% 25%, #333 0% 50%) 0 0 / 12px 12px;
+    display: none;
+  }
+  #previewImg {
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    max-width: 100%;
+    max-height: 180px;
+    background: repeating-conic-gradient(#555 0% 25%, #333 0% 50%) 0 0 / 12px 12px;
+    display: none;
+  }
+  .preview-label {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    letter-spacing: 0.1em;
+  }
+  .status {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    text-align: center;
+    min-height: 1.2em;
+    letter-spacing: 0.05em;
+  }
+  .status.ok { color: var(--success); }
+  .status.err { color: var(--danger); }
+  .status.busy { color: var(--accent2); }
+
+  /* Progress */
+  .progress-bar-wrap {
+    width: 100%;
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+    display: none;
+  }
+  .progress-bar {
+    height: 100%;
+    background: var(--accent2);
+    width: 0%;
+    transition: width 0.1s;
+  }
+
+  .divider {
+    width: 100%;
+    height: 1px;
+    background: var(--border);
+    margin: 4px 0 10px;
+  }
+</style>
+</head>
+<body>
+
+<h1>🎬 シーンチェンジ APNG メーカー</h1>
+<p class="subtitle">ococofolia 用フェードイン・アウト素材ジェネレーター</p>
+
+<!-- Color settings -->
+<div class="card">
+  <div class="card-title">🎨 フェードカラー設定</div>
+  <div class="color-row">
+    <!-- Start -->
+    <div class="color-block">
+      <label>開始カラー</label>
+      <div class="color-preview-box" id="startPreview">
+        <div class="color-fill" id="startFill"></div>
+      </div>
+      <div class="color-input-row">
+        <input type="color" id="startColorPicker" value="#000000">
+        <input type="text" class="hex-input" id="startHex" value="#000000" maxlength="7" placeholder="#000000">
+      </div>
+      <label class="transparent-toggle">
+        <input type="checkbox" id="startTransparent"> 透過（透明）にする
+      </label>
+    </div>
+    <!-- End -->
+    <div class="color-block">
+      <label>終了カラー</label>
+      <div class="color-preview-box" id="endPreview">
+        <div class="color-fill" id="endFill"></div>
+      </div>
+      <div class="color-input-row">
+        <input type="color" id="endColorPicker" value="#000000">
+        <input type="text" class="hex-input" id="endHex" value="#000000" maxlength="7" placeholder="#000000">
+      </div>
+      <label class="transparent-toggle">
+        <input type="checkbox" id="endTransparent"> 透過（透明）にする
+      </label>
+    </div>
+  </div>
+</div>
+
+<!-- Timing settings -->
+<div class="card">
+  <div class="card-title">⏱ タイミング設定</div>
+  <div class="timing-grid">
+    <div class="timing-block">
+      <label>開始までの時間（秒）</label>
+      <div class="num-row">
+        <button class="num-btn" onclick="adjustVal('delay',-1)">−</button>
+        <div class="num-display" id="delayDisplay">0</div>
+        <button class="num-btn" onclick="adjustVal('delay',1)">＋</button>
+      </div>
+    </div>
+    <div class="timing-block">
+      <label>継続時間（秒）</label>
+      <div class="num-row">
+        <button class="num-btn" onclick="adjustVal('duration',-1)">−</button>
+        <div class="num-display" id="durationDisplay">1</div>
+        <button class="num-btn" onclick="adjustVal('duration',1)">＋</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Size settings -->
+<div class="card">
+  <div class="card-title">📐 画像サイズ</div>
+  <div class="size-row">
+    <div class="size-input-group">
+      <label>横</label>
+      <input type="number" class="size-input" id="widthInput" value="960" min="1" max="3840">
+    </div>
+    <span class="size-sep">×</span>
+    <div class="size-input-group">
+      <label>縦</label>
+      <input type="number" class="size-input" id="heightInput" value="720" min="1" max="2160">
+    </div>
+    <button class="reset-size-btn" onclick="resetSize()">デフォルトに戻す</button>
+  </div>
+</div>
+
+<!-- Actions & Preview -->
+<div class="card">
+  <div class="card-title">🖼 プレビュー・出力</div>
+  <div class="btn-row" style="margin-bottom:12px">
+    <button class="btn btn-create" id="createBtn" onclick="createAPNG()">作成</button>
+    <button class="btn btn-download" id="dlBtn" onclick="downloadAPNG()" disabled>ダウンロード</button>
+  </div>
+  <div class="progress-bar-wrap" id="progressWrap">
+    <div class="progress-bar" id="progressBar"></div>
+  </div>
+  <div class="status" id="statusMsg">設定を確認して「作成」を押してください</div>
+  <div class="divider"></div>
+  <div class="preview-area">
+    <span class="preview-label" id="previewLabel"></span>
+    <img id="previewImg" alt="APNG プレビュー">
+    <canvas id="previewCanvas"></canvas>
+  </div>
+</div>
+
+<script>
+// ===== State =====
+const state = {
+  delay: 0,
+  duration: 1,
+  apngBlob: null,
+  apngUrl: null,
+};
+
+// ===== Color sync =====
+function hexToRgba(hex, alpha) {
+  const r = parseInt(hex.slice(1,3),16);
+  const g = parseInt(hex.slice(3,5),16);
+  const b = parseInt(hex.slice(5,7),16);
+  return {r, g, b, a: Math.round(alpha*255)};
+}
+function isValidHex(h) { return /^#[0-9a-fA-F]{6}$/.test(h); }
+
+function syncColor(side) {
+  const picker = document.getElementById(side + 'ColorPicker');
+  const hex    = document.getElementById(side + 'Hex');
+  const fill   = document.getElementById(side + 'Fill');
+  const trans  = document.getElementById(side + 'Transparent');
+
+  if (trans.checked) {
+    fill.style.background = 'transparent';
+  } else {
+    fill.style.background = picker.value;
+    hex.value = picker.value;
+  }
+}
+
+['start','end'].forEach(side => {
+  const picker = document.getElementById(side + 'ColorPicker');
+  const hex    = document.getElementById(side + 'Hex');
+  const trans  = document.getElementById(side + 'Transparent');
+
+  picker.addEventListener('input', () => {
+    hex.value = picker.value;
+    syncColor(side);
+  });
+  hex.addEventListener('input', () => {
+    if (isValidHex(hex.value)) {
+      picker.value = hex.value;
+      syncColor(side);
+    }
+  });
+  hex.addEventListener('blur', () => {
+    if (!isValidHex(hex.value)) hex.value = picker.value;
+  });
+  trans.addEventListener('change', () => syncColor(side));
+});
+
+syncColor('start');
+syncColor('end');
+
+// ===== Timing =====
+function adjustVal(key, delta) {
+  if (key === 'delay') {
+    state.delay = Math.max(0, state.delay + delta);
+    document.getElementById('delayDisplay').textContent = state.delay;
+  } else {
+    state.duration = Math.max(1, state.duration + delta);
+    document.getElementById('durationDisplay').textContent = state.duration;
+  }
+}
+
+function resetSize() {
+  document.getElementById('widthInput').value = 960;
+  document.getElementById('heightInput').value = 720;
+}
+
+// ===== Status =====
+function setStatus(msg, cls='') {
+  const el = document.getElementById('statusMsg');
+  el.textContent = msg;
+  el.className = 'status ' + cls;
+}
+function setProgress(pct) {
+  const wrap = document.getElementById('progressWrap');
+  const bar  = document.getElementById('progressBar');
+  if (pct <= 0) { wrap.style.display='none'; return; }
+  wrap.style.display = 'block';
+  bar.style.width = pct + '%';
+}
+
+// ===== APNG builder =====
+// We encode a proper APNG with N frames
+
+function getColorAtT(sc, ec, t) {
+  // sc/ec: {r,g,b,a} 0-255
+  return {
+    r: Math.round(sc.r + (ec.r - sc.r) * t),
+    g: Math.round(sc.g + (ec.g - sc.g) * t),
+    b: Math.round(sc.b + (ec.b - sc.b) * t),
+    a: Math.round(sc.a + (ec.a - sc.a) * t),
+  };
+}
+
+function getEndColor() {
+  const trans = document.getElementById('endTransparent').checked;
+  if (trans) return {r:0,g:0,b:0,a:0};
+  const hex = document.getElementById('endHex').value;
+  return {...hexToRgba(hex,1), a:255};
+}
+function getStartColor() {
+  const trans = document.getElementById('startTransparent').checked;
+  if (trans) return {r:0,g:0,b:0,a:0};
+  const hex = document.getElementById('startHex').value;
+  return {...hexToRgba(hex,1), a:255};
+}
+
+// CRC32
+const crcTable = (() => {
+  const t = new Uint32Array(256);
+  for (let i=0;i<256;i++){
+    let c=i;
+    for(let j=0;j<8;j++) c = (c&1) ? 0xEDB88320^(c>>>1) : c>>>1;
+    t[i]=c;
+  }
+  return t;
+})();
+function crc32(buf, start=0, len=buf.length) {
+  let c = 0xFFFFFFFF;
+  for (let i=start;i<start+len;i++) c = crcTable[(c^buf[i])&0xFF]^(c>>>8);
+  return (c^0xFFFFFFFF)>>>0;
+}
+
+function writeUint32(buf, offset, val) {
+  buf[offset]   = (val>>>24)&0xFF;
+  buf[offset+1] = (val>>>16)&0xFF;
+  buf[offset+2] = (val>>>8)&0xFF;
+  buf[offset+3] = val&0xFF;
+}
+function writeUint16(buf, offset, val) {
+  buf[offset]   = (val>>>8)&0xFF;
+  buf[offset+1] = val&0xFF;
+}
+
+function makeChunk(type, data) {
+  const typeBytes = new TextEncoder().encode(type);
+  const len = data.length;
+  const chunk = new Uint8Array(4+4+len+4);
+  writeUint32(chunk,0,len);
+  chunk.set(typeBytes,4);
+  chunk.set(data,8);
+  const crcVal = crc32(chunk,4,4+len);
+  writeUint32(chunk,8+len,crcVal);
+  return chunk;
+}
+
+function deflate(raw) {
+  // Use DecompressionStream trick via CompressionStream
+  return new Promise((resolve) => {
+    const cs = new CompressionStream('deflate');
+    const writer = cs.writable.getWriter();
+    writer.write(raw);
+    writer.close();
+    const chunks = [];
+    const reader = cs.readable.getReader();
+    function read() {
+      reader.read().then(({done,value}) => {
+        if (done) {
+          const total = chunks.reduce((s,c)=>s+c.length,0);
+          const out = new Uint8Array(total);
+          let off=0;
+          for (const c of chunks) { out.set(c,off); off+=c.length; }
+          resolve(out);
+        } else { chunks.push(value); read(); }
+      });
+    }
+    read();
+  });
+}
+
+async function makeIDATData(w, h, color) {
+  // Raw image data: filter byte (0) + RGBA per row
+  const raw = new Uint8Array(h*(1+w*4));
+  for (let y=0;y<h;y++) {
+    raw[y*(1+w*4)] = 0; // filter none
+    for (let x=0;x<w;x++) {
+      const off = y*(1+w*4)+1+x*4;
+      raw[off]   = color.r;
+      raw[off+1] = color.g;
+      raw[off+2] = color.b;
+      raw[off+3] = color.a;
+    }
+  }
+  return await deflate(raw);
+}
+
+async function buildAPNG(w, h, sc, ec, delayFrames, durationFrames, fps) {
+  // sc/ec: {r,g,b,a}
+  // delayFrames: blank/transparent frames before animation
+  // durationFrames: animation frames
+
+  const totalFrames = delayFrames + durationFrames + 1; // +1 for hold last frame
+  // Actually: delay = blank solid frames if delay>0, else skip
+  // We'll use: delay frames = solid start, then transition, then hold end
+
+  const PNG_SIG = new Uint8Array([137,80,78,71,13,10,26,10]);
+
+  // IHDR
+  const ihdr = new Uint8Array(13);
+  writeUint32(ihdr,0,w);
+  writeUint32(ihdr,4,h);
+  ihdr[8]=8; ihdr[9]=6; ihdr[10]=0; ihdr[11]=0; ihdr[12]=0; // 8bit RGBA
+  const IHDR = makeChunk('IHDR', ihdr);
+
+  // acTL
+  const actlData = new Uint8Array(8);
+  writeUint32(actlData,0,totalFrames);
+  writeUint32(actlData,4,1); // num_plays=1 (no loop)
+  const acTL = makeChunk('acTL', actlData);
+
+  const chunks = [PNG_SIG, IHDR, acTL];
+
+  let seqNum = 0;
+
+  const msPerFrame = Math.round(1000/fps);
+
+  for (let i=0; i<totalFrames; i++) {
+    let color;
+    if (i < delayFrames) {
+      color = sc; // hold start
+    } else {
+      const ti = i - delayFrames;
+      const t = durationFrames > 1 ? ti / (durationFrames - 1) : 1;
+      color = getColorAtT(sc, ec, Math.min(1,t));
+    }
+
+    const idat = await makeIDATData(w, h, color);
+
+    // fcTL
+    const fctl = new Uint8Array(26);
+    writeUint32(fctl,0,seqNum++);
+    writeUint32(fctl,4,w);
+    writeUint32(fctl,8,h);
+    writeUint32(fctl,12,0); // x_offset
+    writeUint32(fctl,16,0); // y_offset
+    writeUint16(fctl,20,msPerFrame); // delay_num
+    writeUint16(fctl,22,1000);       // delay_den
+    fctl[24]=0; fctl[25]=0; // dispose, blend
+    chunks.push(makeChunk('fcTL',fctl));
+
+    if (i===0) {
+      // first frame uses IDAT
+      chunks.push(makeChunk('IDAT',idat));
+    } else {
+      // subsequent frames: fdAT
+      const fdat = new Uint8Array(4+idat.length);
+      writeUint32(fdat,0,seqNum++);
+      fdat.set(idat,4);
+      chunks.push(makeChunk('fdAT',fdat));
+    }
+  }
+
+  chunks.push(makeChunk('IEND', new Uint8Array(0)));
+
+  const totalLen = chunks.reduce((s,c)=>s+c.length,0);
+  const out = new Uint8Array(totalLen);
+  let off=0;
+  for (const c of chunks) { out.set(c,off); off+=c.length; }
+  return out;
+}
+
+// ===== Create =====
+async function createAPNG() {
+  const createBtn = document.getElementById('createBtn');
+  const dlBtn = document.getElementById('dlBtn');
+  createBtn.disabled = true;
+  dlBtn.disabled = true;
+  document.getElementById('previewImg').style.display='none';
+
+  const w = parseInt(document.getElementById('widthInput').value)||960;
+  const h = parseInt(document.getElementById('heightInput').value)||720;
+  const delay = state.delay;
+  const duration = state.duration;
+  const fps = 30;
+
+  const sc = getStartColor();
+  const ec = getEndColor();
+
+  const delayFrames  = delay * fps;
+  const durationFrames = Math.max(2, duration * fps);
+
+  const totalFrames = delayFrames + durationFrames;
+  const estimatedBytes = totalFrames * w * h * 0.05; // rough
+  if (estimatedBytes > 3e6) {
+    // reduce fps
+  }
+
+  setStatus('生成中...', 'busy');
+  setProgress(5);
+
+  try {
+    // Split into UI updates
+    await new Promise(r => setTimeout(r,10));
+
+    const apng = await buildAPNG(w, h, sc, ec, delayFrames, durationFrames, fps);
+
+    setProgress(90);
+    const mb = (apng.length/1024/1024).toFixed(2);
+
+    if (apng.length > 2*1024*1024) {
+      setStatus(`⚠ サイズが大きすぎます (${mb}MB)。継続時間を短くするか画像サイズを小さくしてください。`, 'err');
+      setProgress(0);
+      createBtn.disabled=false;
+      return;
+    }
+
+    if (state.apngUrl) URL.revokeObjectURL(state.apngUrl);
+    state.apngBlob = new Blob([apng], {type:'image/apng'});
+    state.apngUrl  = URL.createObjectURL(state.apngBlob);
+
+    const img = document.getElementById('previewImg');
+    img.src = state.apngUrl;
+    img.style.display = 'block';
+    document.getElementById('previewLabel').textContent = `プレビュー（${w}×${h}px / ${mb}MB / ${totalFrames}フレーム）`;
+
+    setProgress(100);
+    setStatus(`✓ 完成！ ${mb}MB`, 'ok');
+    dlBtn.disabled = false;
+  } catch(e) {
+    setStatus('エラーが発生しました: ' + e.message, 'err');
+    console.error(e);
+  }
+  setProgress(0);
+  createBtn.disabled=false;
+}
+
+function downloadAPNG() {
+  if (!state.apngUrl) return;
+  const a = document.createElement('a');
+  a.href = state.apngUrl;
+  a.download = 'scene_change.apng';
+  a.click();
+}
+</script>
+</body>
+</html>
